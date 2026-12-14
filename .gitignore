@@ -1,0 +1,14 @@
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+.venv
+
+.env
+staticfiles/
+media/
+.pytest_cache/
+.ruff_cache/

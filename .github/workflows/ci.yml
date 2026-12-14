@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Generuj sekrety
+        run: |
+          pg=$(openssl rand -hex 24)
+          rd=$(openssl rand -hex 24)
+          echo "::add-mask::$pg"
+          echo "::add-mask::$rd"
+          {
+            echo "POSTGRES_PASSWORD=$pg"
+            echo "REDIS_PASSWORD=$rd"
+            echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "DATABASE_URL=postgres://aukcje:$pg@127.0.0.1:5433/aukcje"
+            echo "REDIS_URL=redis://:$rd@127.0.0.1:6381/0"
+          } >> "$GITHUB_ENV"
+
+      - name: Postgres i Redis
+        run: docker compose up -d --wait
+
+      - name: Zaleznosci
+        run: uv sync --locked
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Migracje
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: Testy
+        run: uv run pytest

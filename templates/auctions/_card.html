@@ -1,0 +1,17 @@
+<a class="card" href="{{ auction.get_absolute_url }}">
+  <div class="thumb">
+    {% if auction.image_url %}
+      <img src="{{ auction.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    {% else %}
+      <span>{{ auction.title|slice:":1"|upper }}</span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <h3>{{ auction.title }}</h3>
+    <p class="price">{{ auction.current_price }} zł</p>
+    <p class="meta">
+      oferty: {{ auction.bid_count }} ·
+      {% if auction.is_open %}zostało {{ auction.ends_at|timeuntil }}{% else %}zakończona{% endif %}
+    </p>
+  </div>
+</a>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Rejestracja · Aukcje na żywo{% endblock %}
+{% block content %}
+  <section class="narrow">
+    <h1>Załóż konto</h1>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit" class="primary">Utwórz konto</button>
+    </form>
+    <p class="hint">Masz już konto? <a href="{% url 'login' %}">Zaloguj się</a>.</p>
+  </section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Moje · Aukcje na żywo{% endblock %}
+{% block content %}
+  <section class="hero"><h1>Moje aukcje i oferty</h1></section>
+
+  <h2>Licytuję</h2>
+  {% if bidding %}
+    <div class="grid">{% for auction in bidding %}{% include "auctions/_card.html" %}{% endfor %}</div>
+  {% else %}
+    <p class="empty">Nie licytujesz jeszcze niczego.</p>
+  {% endif %}
+
+  <h2>Sprzedaję</h2>
+  {% if selling %}
+    <div class="grid">{% for auction in selling %}{% include "auctions/_card.html" %}{% endfor %}</div>
+  {% else %}
+    <p class="empty">Nic nie wystawiasz. <a href="{% url 'auctions:create' %}">Wystaw przedmiot</a>.</p>
+  {% endif %}
+{% endblock %}

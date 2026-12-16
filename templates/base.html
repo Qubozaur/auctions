@@ -1,0 +1,31 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Aukcje na żywo{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{% url 'auctions:list' %}">aukcje<span>.live</span></a>
+    <nav>
+      <a href="{% url 'auctions:list' %}">Trwające</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'auctions:create' %}">Wystaw</a>
+        <a href="{% url 'auctions:mine' %}">Moje</a>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link">Wyloguj ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Zaloguj</a>
+        <a class="pill" href="{% url 'signup' %}">Załóż konto</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

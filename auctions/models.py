@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
+from django.urls import reverse
 from django.utils import timezone
 
 MONEY = {"max_digits": 12, "decimal_places": 2}
@@ -60,6 +61,9 @@ class Auction(models.Model):
         if self.current_price is None:
             self.current_price = self.starting_price
         super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("auctions:detail", args=[self.pk])
 
     @property
     def is_open(self):

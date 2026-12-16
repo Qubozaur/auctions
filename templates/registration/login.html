@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Logowanie · Aukcje na żywo{% endblock %}
+{% block content %}
+  <section class="narrow">
+    <h1>Zaloguj się</h1>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="primary">Zaloguj</button>
+    </form>
+    <p class="hint">Nie masz konta? <a href="{% url 'signup' %}">Załóż je</a>.</p>
+  </section>
+{% endblock %}

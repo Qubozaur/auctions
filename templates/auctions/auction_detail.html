@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ auction.title }} · Aukcje na żywo{% endblock %}
+{% block content %}
+  <article class="lot">
+    <div class="lot-image">
+      {% if auction.image_url %}
+        <img src="{{ auction.image_url }}" alt="{{ auction.title }}" referrerpolicy="no-referrer">
+      {% else %}
+        <span>{{ auction.title|slice:":1"|upper }}</span>
+      {% endif %}
+    </div>
+
+    <div class="lot-info">
+      <p class="eyebrow">Wystawia {{ auction.seller.username }}</p>
+      <h1>{{ auction.title }}</h1>
+
+      <div class="board">
+        <p class="label">Aktualna cena</p>
+        <p class="big-price">{{ auction.current_price }} zł</p>
+        <p class="meta">
+          Oferty: {{ auction.bid_count }}
+          {% if auction.leader %}· prowadzi {{ auction.leader.username }}{% endif %}
+        </p>
+        {% if auction.is_open %}
+          <p class="clock">Koniec za {{ auction.ends_at|timeuntil }} <small>({{ auction.ends_at|date:"j E, H:i" }})</small></p>
+          <p class="next">Minimalna oferta: <strong>{{ auction.minimum_next_bid }} zł</strong></p>
+          <p class="soon">Składanie ofert pojawi się w kolejnej wersji.</p>
+        {% else %}
+          <p class="clock">Aukcja zakończona {{ auction.ends_at|date:"j E, H:i" }}</p>
+          {% if auction.winner %}<p class="next">Wygrywa <strong>{{ auction.winner.username }}</strong></p>{% endif %}
+        {% endif %}
+      </div>
+
+      {% if auction.description %}
+        <div class="description">{{ auction.description|linebreaks }}</div>
+      {% endif %}
+    </div>
+  </article>
+
+  <section class="history">
+    <h2>Historia ofert</h2>
+    {% if bids %}
+      <table>
+        <thead><tr><th>Licytujący</th><th>Kwota</th><th>Kiedy</th></tr></thead>
+        <tbody>
+          {% for bid in bids %}
+            <tr><td>{{ bid.bidder.username }}</td><td class="num">{{ bid.amount }} zł</td><td>{{ bid.created_at|date:"j E, H:i:s" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">Jeszcze nikt nie licytował.</p>
+    {% endif %}
+  </section>
+{% endblock %}

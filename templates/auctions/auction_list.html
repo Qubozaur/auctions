@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="hero">
+    <h1>Trwające aukcje</h1>
+    <p>Najpierw te, które kończą się najszybciej.</p>
+  </section>
+
+  {% if auctions %}
+    <div class="grid">
+      {% for auction in auctions %}
+        {% include "auctions/_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Nic teraz nie trwa. {% if user.is_authenticated %}<a href="{% url 'auctions:create' %}">Wystaw pierwszą aukcję</a>.{% endif %}</p>
+  {% endif %}
+
+  {% if is_paginated %}
+    <nav class="pager">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Poprzednia</a>{% endif %}
+      <span>strona {{ page_obj.number }} z {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Następna</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,103 @@
+from datetime import timedelta
+from decimal import Decimal
+
+from django.urls import reverse
+from django.utils import timezone
+
+from auctions.models import Auction, Bid
+
+
+def test_list_shows_only_open_auctions_soonest_first(client, make_auction):
+    later = make_auction(title="Później", ends_at=timezone.now() + timedelta(hours=5))
+    sooner = make_auction(title="Wcześniej", ends_at=timezone.now() + timedelta(minutes=5))
+    ended = make_auction(title="Zakończona", status=Auction.Status.ENDED)
+
+    response = client.get(reverse("auctions:list"))
+
+    assert list(response.context["auctions"]) == [sooner, later]
+    assert ended.title not in response.content.decode()
+
+
+def test_list_query_count_does_not_grow(
+    client, make_auction, make_user, django_assert_max_num_queries
+):
+    for index in range(10):
+        make_auction(seller=make_user(f"s{index}"), leader=make_user(f"l{index}"))
+    with django_assert_max_num_queries(3):
+        client.get(reverse("auctions:list"))
+
+
+def test_list_is_paginated(client, make_auction, make_user):
+    seller = make_user("hurtownik")
+    for _ in range(13):
+        make_auction(seller=seller)
+    response = client.get(reverse("auctions:list"))
+    assert len(response.context["auctions"]) == 12
+    assert client.get(reverse("auctions:list") + "?page=2").context["auctions"].count() == 1
+
+
+def test_detail_shows_auction_and_bids(client, make_auction, make_user):
+    auction = make_auction(title="Aparat")
+    Bid.objects.create(auction=auction, bidder=make_user("kupiec"), amount=Decimal("100.00"))
+    response = client.get(auction.get_absolute_url())
+    assert response.status_code == 200
+    assert "Aparat" in response.content.decode()
+    assert "kupiec" in response.content.decode()
+
+
+def test_detail_of_missing_auction_is_404(client, db):
+    assert client.get(reverse("auctions:detail", args=[999])).status_code == 404
+
+
+def test_create_requires_login(client, db):
+    response = client.get(reverse("auctions:create"))
+    assert response.status_code == 302
+    assert reverse("login") in response.url
+
+
+def test_create_auction(client, make_user):
+    seller = make_user("sprzedawca")
+    client.force_login(seller)
+    before = timezone.now()
+
+    response = client.post(
+        reverse("auctions:create"),
+        {
+            "title": "Gitara",
+            "description": "Mało grana",
+            "starting_price": "300.00",
+            "min_increment": "10.00",
+            "duration": "1h",
+        },
+    )
+
+    auction = Auction.objects.get(title="Gitara")
+    assert response.url == auction.get_absolute_url()
+    assert auction.seller == seller
+    assert auction.current_price == Decimal("300.00")
+    assert before + timedelta(minutes=59) < auction.ends_at < timezone.now() + timedelta(hours=1)
+
+
+def test_create_rejects_too_low_price(client, make_user):
+    client.force_login(make_user("sprzedawca"))
+    response = client.post(
+        reverse("auctions:create"),
+        {"title": "Tanio", "starting_price": "0.50", "min_increment": "1.00", "duration": "1h"},
+    )
+    assert response.status_code == 200
+    assert "co najmniej 1 zł" in response.content.decode()
+    assert not Auction.objects.exists()
+
+
+def test_my_activity_lists_selling_and_bidding(client, make_auction, make_user):
+    me = make_user("ja")
+    mine = make_auction(seller=me, title="Moja lampa")
+    other = make_auction(title="Cudzy stół")
+    Bid.objects.create(auction=other, bidder=me, amount=Decimal("100.00"))
+    Bid.objects.create(auction=other, bidder=me, amount=Decimal("110.00"))
+    client.force_login(me)
+
+    response = client.get(reverse("auctions:mine"))
+
+    assert list(response.context["selling"]) == [mine]
+    assert list(response.context["bidding"]) == [other]

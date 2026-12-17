@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load polish %}
 {% block title %}{{ auction.title }} · Aukcje na żywo{% endblock %}
 {% block content %}
   <article class="lot">
@@ -18,7 +19,7 @@
         <p class="label">Aktualna cena</p>
         <p class="big-price">{{ auction.current_price }} zł</p>
         <p class="meta">
-          Oferty: {{ auction.bid_count }}
+          {{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }}
           {% if auction.leader %}· prowadzi {{ auction.leader.username }}{% endif %}
         </p>
         {% if auction.is_open %}

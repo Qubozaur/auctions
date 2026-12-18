@@ -101,3 +101,10 @@ def test_my_activity_lists_selling_and_bidding(client, make_auction, make_user):
 
     assert list(response.context["selling"]) == [mine]
     assert list(response.context["bidding"]) == [other]
+
+
+def test_card_shows_ending_soon_badge(client, make_auction):
+    make_auction(title="Szybka", ends_at=timezone.now() + timedelta(minutes=10))
+    make_auction(title="Wolna", ends_at=timezone.now() + timedelta(days=2))
+    html = client.get(reverse("auctions:list")).content.decode()
+    assert html.count("Kończy się") == 1

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -7,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 MONEY = {"max_digits": 12, "decimal_places": 2}
+ENDING_SOON = timedelta(hours=1)
 
 
 class Auction(models.Model):
@@ -68,6 +70,10 @@ class Auction(models.Model):
     @property
     def is_open(self):
         return self.status == self.Status.ACTIVE and self.ends_at > timezone.now()
+
+    @property
+    def ends_soon(self):
+        return self.is_open and self.ends_at - timezone.now() <= ENDING_SOON
 
     @property
     def minimum_next_bid(self):

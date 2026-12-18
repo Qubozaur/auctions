@@ -1,6 +1,7 @@
 {% load polish %}
 <a class="card" href="{{ auction.get_absolute_url }}">
   <div class="thumb">
+    {% if auction.ends_soon %}<span class="badge">Kończy się</span>{% endif %}
     {% if auction.image_url %}
       <img src="{{ auction.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
     {% else %}

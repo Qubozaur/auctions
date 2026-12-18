@@ -69,3 +69,23 @@ def test_database_rejects_non_positive_bid(make_auction, make_user):
     auction = make_auction()
     with pytest.raises(IntegrityError), transaction.atomic():
         Bid.objects.create(auction=auction, bidder=make_user("kupiec"), amount=Decimal("0"))
+
+
+@pytest.mark.parametrize(
+    ("time_left", "expected"),
+    [
+        (timedelta(minutes=30), True),
+        (timedelta(minutes=59), True),
+        (timedelta(hours=2), False),
+    ],
+)
+def test_ends_soon(make_auction, time_left, expected):
+    auction = make_auction(ends_at=timezone.now() + time_left)
+    assert auction.ends_soon is expected
+
+
+def test_ended_auction_does_not_end_soon(make_auction):
+    auction = make_auction(
+        status=Auction.Status.ENDED, ends_at=timezone.now() + timedelta(minutes=5)
+    )
+    assert not auction.ends_soon

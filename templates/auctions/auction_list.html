@@ -3,6 +3,11 @@
   <section class="hero">
     <h1>Trwające aukcje</h1>
     <p>Najpierw te, które kończą się najszybciej.</p>
+    <form method="get" class="search" role="search">
+      <input type="search" name="q" value="{{ query }}" placeholder="Szukaj po tytule" aria-label="Szukaj po tytule" maxlength="100">
+      <button type="submit">Szukaj</button>
+      {% if query %}<a href="{% url 'auctions:list' %}">wyczyść</a>{% endif %}
+    </form>
   </section>
 
   {% if auctions %}
@@ -12,14 +17,18 @@
       {% endfor %}
     </div>
   {% else %}
+    {% if query %}
+      <p class="empty">Brak trwających aukcji pasujących do „{{ query }}”.</p>
+    {% else %}
     <p class="empty">Nic teraz nie trwa. {% if user.is_authenticated %}<a href="{% url 'auctions:create' %}">Wystaw pierwszą aukcję</a>.{% endif %}</p>
+    {% endif %}
   {% endif %}
 
   {% if is_paginated %}
     <nav class="pager">
-      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Poprzednia</a>{% endif %}
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Poprzednia</a>{% endif %}
       <span>strona {{ page_obj.number }} z {{ page_obj.paginator.num_pages }}</span>
-      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Następna</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Następna</a>{% endif %}
     </nav>
   {% endif %}
 {% endblock %}

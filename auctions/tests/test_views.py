@@ -108,3 +108,31 @@ def test_card_shows_ending_soon_badge(client, make_auction):
     make_auction(title="Wolna", ends_at=timezone.now() + timedelta(days=2))
     html = client.get(reverse("auctions:list")).content.decode()
     assert html.count("Kończy się") == 1
+
+
+def test_search_filters_by_title_case_insensitive(client, make_auction):
+    bike = make_auction(title="Rower górski")
+    make_auction(title="Lampa biurkowa")
+    response = client.get(reverse("auctions:list"), {"q": "ROWER"})
+    assert list(response.context["auctions"]) == [bike]
+    assert response.context["query"] == "ROWER"
+
+
+def test_search_ignores_ended_auctions(client, make_auction):
+    make_auction(title="Rower stary", status=Auction.Status.ENDED)
+    response = client.get(reverse("auctions:list"), {"q": "rower"})
+    assert list(response.context["auctions"]) == []
+    assert "Brak trwających aukcji pasujących" in response.content.decode()
+
+
+def test_search_keeps_query_in_pagination(client, make_auction, make_user):
+    seller = make_user()
+    for _ in range(13):
+        make_auction(seller=seller, title="Rower")
+    html = client.get(reverse("auctions:list"), {"q": "rower"}).content.decode()
+    assert "page=2&amp;q=rower" in html
+
+
+def test_search_query_is_escaped(client, db):
+    html = client.get(reverse("auctions:list"), {"q": "<script>"}).content.decode()
+    assert "<script>" not in html

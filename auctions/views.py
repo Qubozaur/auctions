@@ -13,11 +13,20 @@ class AuctionListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        return (
+        auctions = (
             Auction.objects.filter(status=Auction.Status.ACTIVE, ends_at__gt=timezone.now())
             .select_related("seller", "leader")
             .order_by("ends_at")
         )
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            auctions = auctions.filter(title__icontains=query)
+        return auctions
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["query"] = self.request.GET.get("q", "").strip()
+        return context
 
 
 class AuctionDetailView(DetailView):

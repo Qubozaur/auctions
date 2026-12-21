@@ -82,6 +82,18 @@ h2 { margin-top: 40px; }
 .next strong { color: #ffb4a6; }
 .soon { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #333; font-size: .9rem; opacity: .7; }
 .description { margin-top: 24px; line-height: 1.6; }
+.soon a { color: #fff; }
+.bid-form { display: flex; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #333; }
+.bid-form input {
+  flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; font-variant-numeric: tabular-nums;
+  padding: 10px 14px; border: 1px solid #444; border-radius: 999px; background: #1f1f1f; color: #fff;
+}
+.bid-form input:focus { outline: 2px solid var(--hot); outline-offset: 1px; }
+
+.messages { margin-bottom: 24px; }
+.message { margin: 0 0 8px; padding: 12px 16px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.message.success { border-color: #9fd3a8; background: #eef8f0; }
+.message.error { border-color: #f1b3a7; background: #fdf0ed; color: #8f2615; }
 
 .history table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; }
 .history th, .history td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }

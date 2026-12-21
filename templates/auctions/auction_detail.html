@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load polish %}
+{% load l10n polish %}
 {% block title %}{{ auction.title }} · Aukcje na żywo{% endblock %}
 {% block content %}
   <article class="lot">
@@ -25,7 +25,19 @@
         {% if auction.is_open %}
           <p class="clock">Koniec za {{ auction.ends_at|timeuntil }} <small>({{ auction.ends_at|date:"j E, H:i" }})</small></p>
           <p class="next">Minimalna oferta: <strong>{{ auction.minimum_next_bid }} zł</strong></p>
-          <p class="soon">Składanie ofert pojawi się w kolejnej wersji.</p>
+          {% if not user.is_authenticated %}
+            <p class="soon"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>, żeby licytować.</p>
+          {% elif user == auction.seller %}
+            <p class="soon">To twoja aukcja.</p>
+          {% elif user == auction.leader %}
+            <p class="soon">Prowadzisz. Poczekaj, aż ktoś cię przebije.</p>
+          {% else %}
+            <form method="post" action="{% url 'auctions:bid' auction.pk %}" class="bid-form">
+              {% csrf_token %}
+              <input type="number" name="amount" step="0.01" min="{{ auction.minimum_next_bid|unlocalize }}" value="{{ auction.minimum_next_bid|unlocalize }}" required aria-label="Twoja oferta w złotych">
+              <button type="submit" class="primary">Licytuj</button>
+            </form>
+          {% endif %}
         {% else %}
           <p class="clock">Aukcja zakończona {{ auction.ends_at|date:"j E, H:i" }}</p>
           {% if auction.winner %}<p class="next">Wygrywa <strong>{{ auction.winner.username }}</strong></p>{% endif %}

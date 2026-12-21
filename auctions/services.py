@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.formats import number_format
 
 from .models import Auction, Bid
 
@@ -36,7 +37,7 @@ class InvalidAmount(BidError):
 class BidTooLow(BidError):
     def __init__(self, minimum):
         self.minimum = minimum
-        super().__init__(f"Minimalna oferta to {minimum} zł.")
+        super().__init__(f"Minimalna oferta to {number_format(minimum, 2)} zł.")
 
 
 @transaction.atomic

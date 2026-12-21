@@ -46,3 +46,9 @@ class AuctionForm(forms.ModelForm):
         if commit:
             auction.save()
         return auction
+
+
+class BidForm(forms.Form):
+    amount = forms.DecimalField(
+        label="Twoja oferta", max_digits=12, decimal_places=2, min_value=Decimal("0.01")
+    )

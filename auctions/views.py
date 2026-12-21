@@ -1,10 +1,15 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404
 from django.shortcuts import redirect
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
-from .forms import AuctionForm
+from .forms import AuctionForm, BidForm
 from .models import Auction
+from .services import BidError, place_bid
 
 
 class AuctionListView(ListView):
@@ -63,3 +68,21 @@ class MyActivityView(LoginRequiredMixin, TemplateView):
             .order_by("ends_at")
         )
         return context
+
+
+@login_required
+@require_POST
+def bid(request, pk):
+    form = BidForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Podaj poprawną kwotę.")
+        return redirect("auctions:detail", pk=pk)
+    try:
+        place_bid(pk, request.user, form.cleaned_data["amount"])
+    except Auction.DoesNotExist as error:
+        raise Http404 from error
+    except BidError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Twoja oferta prowadzi.")
+    return redirect("auctions:detail", pk=pk)

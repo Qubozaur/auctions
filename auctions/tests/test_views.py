@@ -136,3 +136,71 @@ def test_search_keeps_query_in_pagination(client, make_auction, make_user):
 def test_search_query_is_escaped(client, db):
     html = client.get(reverse("auctions:list"), {"q": "<script>"}).content.decode()
     assert "<script>" not in html
+
+
+def test_bid_form_places_bid(client, make_auction, make_user):
+    auction = make_auction(starting_price=Decimal("100.00"))
+    buyer = make_user()
+    client.force_login(buyer)
+
+    response = client.post(reverse("auctions:bid", args=[auction.pk]), {"amount": "100.00"})
+
+    assert response.url == auction.get_absolute_url()
+    auction.refresh_from_db()
+    assert auction.leader == buyer
+    assert "Twoja oferta prowadzi" in client.get(response.url).content.decode()
+
+
+def test_bid_form_shows_service_error(client, make_auction, make_user):
+    auction = make_auction(starting_price=Decimal("100.00"))
+    client.force_login(make_user())
+
+    response = client.post(
+        reverse("auctions:bid", args=[auction.pk]), {"amount": "50.00"}, follow=True
+    )
+
+    assert "Minimalna oferta to 100,00 zł" in response.content.decode()
+    assert not Bid.objects.exists()
+
+
+def test_bid_form_rejects_garbage(client, make_auction, make_user):
+    auction = make_auction()
+    client.force_login(make_user())
+    response = client.post(
+        reverse("auctions:bid", args=[auction.pk]), {"amount": "abc"}, follow=True
+    )
+    assert "Podaj poprawną kwotę" in response.content.decode()
+    assert not Bid.objects.exists()
+
+
+def test_bid_requires_login(client, make_auction):
+    auction = make_auction()
+    response = client.post(reverse("auctions:bid", args=[auction.pk]), {"amount": "100.00"})
+    assert reverse("login") in response.url
+    assert not Bid.objects.exists()
+
+
+def test_bid_rejects_get(client, make_auction, make_user):
+    client.force_login(make_user())
+    assert client.get(reverse("auctions:bid", args=[make_auction().pk])).status_code == 405
+
+
+def test_bid_on_missing_auction_is_404(client, make_user):
+    client.force_login(make_user())
+    response = client.post(reverse("auctions:bid", args=[999]), {"amount": "100.00"})
+    assert response.status_code == 404
+
+
+def test_detail_shows_form_only_to_other_users(client, make_auction, make_user):
+    auction = make_auction()
+    url = auction.get_absolute_url()
+
+    assert "Zaloguj się</a>, żeby licytować" in client.get(url).content.decode()
+
+    client.force_login(auction.seller)
+    assert "To twoja aukcja" in client.get(url).content.decode()
+
+    client.force_login(make_user())
+    html = client.get(url).content.decode()
+    assert 'name="amount"' in html
+    assert 'value="100.00"' in html

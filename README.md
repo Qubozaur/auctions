@@ -2,7 +2,7 @@
 
 Licytacje w czasie rzeczywistym w Django: oferty widoczne od razu u wszystkich, przedluzanie aukcji przy ofercie w ostatnich sekundach i poprawna obsluga ofert zlozonych w tej samej chwili.
 
-Stos: Django 6.1, PostgreSQL 17, Redis 7, pytest, ruff, GitHub Actions.
+Stos: Django 6.1, Django Channels (WebSocket), PostgreSQL 17, Redis 7, pytest, ruff, GitHub Actions.
 
 ## Uruchomienie lokalne
 

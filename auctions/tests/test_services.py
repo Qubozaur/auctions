@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
+from auctions.live import send_to_auction
 from auctions.models import Auction, Bid
 from auctions.services import (
     ANTI_SNIPING_WINDOW,
@@ -105,3 +106,20 @@ def test_failed_bid_changes_nothing(auction, make_user):
     auction.refresh_from_db()
     assert auction.bid_count == 1
     assert Bid.objects.count() == 1
+
+
+def test_bid_is_broadcast_only_after_commit(auction, make_user, django_capture_on_commit_callbacks):
+    with django_capture_on_commit_callbacks() as callbacks:
+        place_bid(auction.pk, make_user(), Decimal("100.00"))
+    assert len(callbacks) == 1
+
+
+def test_broadcast_failure_is_logged_not_raised(monkeypatch, caplog):
+    def broken_layer():
+        raise ConnectionError("Redis nie odpowiada")
+
+    monkeypatch.setattr("auctions.live.get_channel_layer", broken_layer)
+
+    send_to_auction(1, {"type": "bid"})
+
+    assert "Nie udalo sie rozeslac aktualizacji aukcji 1" in caplog.text

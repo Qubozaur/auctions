@@ -1,8 +1,13 @@
 {% extends "base.html" %}
-{% load l10n polish %}
+{% load l10n polish static %}
 {% block title %}{{ auction.title }} · Aukcje na żywo{% endblock %}
 {% block content %}
-  <article class="lot">
+  <article class="lot" id="auction"
+           data-ws-path="/ws/aukcje/{{ auction.pk }}/"
+           data-ends-at="{{ auction.ends_at|date:'c' }}"
+           data-server-now="{% now 'c' %}"
+           data-username="{{ user.username }}"
+           data-leader="{{ auction.leader.username|default:'' }}">
     <div class="lot-image">
       {% if auction.image_url %}
         <img src="{{ auction.image_url }}" alt="{{ auction.title }}" referrerpolicy="no-referrer">
@@ -16,15 +21,15 @@
       <h1>{{ auction.title }}</h1>
 
       <div class="board">
-        <p class="label">Aktualna cena</p>
-        <p class="big-price">{{ auction.current_price }} zł</p>
+        <p class="label">Aktualna cena <span class="live-dot" data-live="status" title="Połączenie na żywo"></span></p>
+        <p class="big-price"><span data-live="price">{{ auction.current_price }}</span> zł</p>
         <p class="meta">
-          {{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }}
-          {% if auction.leader %}· prowadzi {{ auction.leader.username }}{% endif %}
+          <span data-live="count">{{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }}</span>
+          <span data-live="leader-line" {% if not auction.leader %}hidden{% endif %}>· prowadzi <span data-live="leader">{{ auction.leader.username }}</span></span>
         </p>
         {% if auction.is_open %}
-          <p class="clock">Koniec za {{ auction.ends_at|timeuntil }} <small>({{ auction.ends_at|date:"j E, H:i" }})</small></p>
-          <p class="next">Minimalna oferta: <strong>{{ auction.minimum_next_bid }} zł</strong></p>
+          <p class="clock">Koniec za <span data-live="clock">{{ auction.ends_at|timeuntil }}</span> <small>(<span data-live="ends">{{ auction.ends_at|date:"j E, H:i" }}</span>)</small></p>
+          <p class="next">Minimalna oferta: <strong><span data-live="minimum">{{ auction.minimum_next_bid }}</span> zł</strong></p>
           {% if not user.is_authenticated %}
             <p class="soon"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>, żeby licytować.</p>
           {% elif user == auction.seller %}
@@ -52,17 +57,18 @@
 
   <section class="history">
     <h2>Historia ofert</h2>
-    {% if bids %}
-      <table>
-        <thead><tr><th>Licytujący</th><th>Kwota</th><th>Kiedy</th></tr></thead>
-        <tbody>
-          {% for bid in bids %}
-            <tr><td>{{ bid.bidder.username }}</td><td class="num">{{ bid.amount }} zł</td><td>{{ bid.created_at|date:"j E, H:i:s" }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p class="empty">Jeszcze nikt nie licytował.</p>
-    {% endif %}
+    <table {% if not bids %}hidden{% endif %} data-live="bids-table">
+      <thead><tr><th>Licytujący</th><th>Kwota</th><th>Kiedy</th></tr></thead>
+      <tbody data-live="bids">
+        {% for bid in bids %}
+          <tr><td>{{ bid.bidder.username }}</td><td class="num">{{ bid.amount }} zł</td><td>{{ bid.created_at|date:"j E, H:i:s" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not bids %}<p class="empty" data-live="no-bids">Jeszcze nikt nie licytował.</p>{% endif %}
   </section>
+{% endblock %}
+
+{% block scripts %}
+  {% if auction.is_open %}<script src="{% static 'js/auction.js' %}" defer></script>{% endif %}
 {% endblock %}

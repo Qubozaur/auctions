@@ -5,6 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.formats import number_format
 
+from .live import broadcast_bid
 from .models import Auction, Bid
 
 ANTI_SNIPING_WINDOW = timedelta(seconds=30)
@@ -67,4 +68,5 @@ def place_bid(auction_id, bidder, amount):
         auction.ends_at = now + ANTI_SNIPING_WINDOW
     auction.save(update_fields=["current_price", "bid_count", "leader", "ends_at"])
 
+    broadcast_bid(auction, bid)
     return bid

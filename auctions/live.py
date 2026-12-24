@@ -45,3 +45,12 @@ def send_to_auction(auction_id, payload):
 def broadcast_bid(auction, bid):
     payload = bid_payload(auction, bid)
     transaction.on_commit(lambda: send_to_auction(auction.pk, payload))
+
+
+def broadcast_ended(auction):
+    payload = {
+        "type": "ended",
+        "winner": auction.leader.username if auction.leader else None,
+        "price": number_format(auction.current_price, 2),
+    }
+    transaction.on_commit(lambda: send_to_auction(auction.pk, payload))

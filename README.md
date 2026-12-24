@@ -10,6 +10,7 @@ Stos: Django 6.1, Django Channels (WebSocket), PostgreSQL 17, Redis 7, pytest, r
 2. `docker compose up -d --wait`
 3. `uv run python manage.py migrate`
 4. `uv run python manage.py runserver`
+5. W drugim terminalu: `uv run python manage.py close_auctions --every 30` (zamyka aukcje po czasie i oglasza zwyciezcow)
 
 Postgres i Redis sa wystawione tylko na `127.0.0.1` (porty 5433 i 6381).
 

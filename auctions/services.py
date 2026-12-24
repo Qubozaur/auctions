@@ -5,8 +5,9 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.formats import number_format
 
-from .live import broadcast_bid
+from .live import broadcast_bid, broadcast_ended
 from .models import Auction, Bid
+from .notifications import notify_auction_ended
 
 ANTI_SNIPING_WINDOW = timedelta(seconds=30)
 
@@ -70,3 +71,25 @@ def place_bid(auction_id, bidder, amount):
 
     broadcast_bid(auction, bid)
     return bid
+
+
+CLOSE_BATCH_SIZE = 100
+
+
+def close_expired_auctions():
+    closed = []
+    while True:
+        with transaction.atomic():
+            batch = list(
+                Auction.objects.select_for_update(skip_locked=True)
+                .filter(status=Auction.Status.ACTIVE, ends_at__lte=timezone.now())
+                .order_by("ends_at")[:CLOSE_BATCH_SIZE]
+            )
+            for auction in batch:
+                auction.status = Auction.Status.ENDED
+                auction.save(update_fields=["status"])
+                broadcast_ended(auction)
+                transaction.on_commit(lambda auction=auction: notify_auction_ended(auction))
+        closed.extend(batch)
+        if len(batch) < CLOSE_BATCH_SIZE:
+            return closed

@@ -101,6 +101,7 @@
     socket.addEventListener("message", (event) => {
       const data = JSON.parse(event.data);
       if (data.type === "bid") applyBid(data);
+      if (data.type === "ended") window.location.reload();
     });
     socket.addEventListener("close", () => {
       live("status").classList.remove("on");

@@ -108,9 +108,12 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "auctions:list"
 LOGOUT_REDIRECT_URL = "auctions:list"
 
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "Aukcje <no-reply@aukcje.local>")
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": os.environ.get(
+            "DJANGO_EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+        ),
     },
 }

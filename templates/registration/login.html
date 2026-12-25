@@ -10,5 +10,12 @@
       <button type="submit" class="primary">Zaloguj</button>
     </form>
     <p class="hint">Nie masz konta? <a href="{% url 'signup' %}">Załóż je</a>.</p>
+    {% if demo_enabled %}
+      <form method="post" action="{% url 'demo-login' %}" class="demo-box">
+        {% csrf_token %}
+        <p>Chcesz tylko zobaczyć, jak to działa?</p>
+        <button type="submit" class="primary">Wejdź jako demo</button>
+      </form>
+    {% endif %}
   </section>
 {% endblock %}

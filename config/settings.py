@@ -51,6 +51,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "auctions.context_processors.demo",
             ],
         },
     },
@@ -107,6 +108,8 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "auctions:list"
 LOGOUT_REDIRECT_URL = "auctions:list"
+
+DEMO_ENABLED = os.environ.get("DJANGO_DEMO", "0") == "1"
 
 DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "Aukcje <no-reply@aukcje.local>")
 

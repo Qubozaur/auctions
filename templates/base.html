@@ -19,6 +19,12 @@
           <button type="submit" class="link">Wyloguj ({{ user.username }})</button>
         </form>
       {% else %}
+        {% if demo_enabled %}
+          <form method="post" action="{% url 'demo-login' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="link demo-link">Wejdź jako demo</button>
+          </form>
+        {% endif %}
         <a href="{% url 'login' %}">Zaloguj</a>
         <a class="pill" href="{% url 'signup' %}">Załóż konto</a>
       {% endif %}

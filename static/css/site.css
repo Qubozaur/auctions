@@ -127,6 +127,9 @@ h2 { margin-top: 40px; }
   font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 999px;
   background: var(--hot); color: #fff; cursor: pointer;
 }
+.demo-link { font-weight: 700; color: var(--hot); }
+.demo-box { margin-top: 28px; padding: 18px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
+.demo-box p { margin: 0 0 12px; color: var(--muted); }
 .pager { display: flex; gap: 16px; justify-content: center; margin-top: 32px; color: var(--muted); }
 
 @media (max-width: 760px) {

@@ -34,6 +34,7 @@ class Auction(models.Model):
         related_name="leading_auctions",
     )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
+    is_demo = models.BooleanField("demo", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     ends_at = models.DateTimeField("koniec")
 

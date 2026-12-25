@@ -16,7 +16,7 @@ class BidInline(admin.TabularInline):
 @admin.register(Auction)
 class AuctionAdmin(admin.ModelAdmin):
     list_display = ["title", "seller", "current_price", "bid_count", "status", "ends_at"]
-    list_filter = ["status"]
+    list_filter = ["status", "is_demo"]
     search_fields = ["title", "seller__username"]
     readonly_fields = ["current_price", "bid_count", "leader", "created_at"]
     list_select_related = ["seller"]

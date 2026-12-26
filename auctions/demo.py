@@ -1,3 +1,5 @@
+import random
+from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 
@@ -6,10 +8,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Auction
-from .services import place_bid
+from .services import BidError, place_bid
 
 DEMO_USERNAME = "demo"
 BOT_USERNAMES = ["ania", "bartek", "celina", "darek"]
+BOT_BID_CHANCE = 0.35
+BOT_PRICE_CAP = 3
+ENDED_DEMO_KEPT_FOR = timedelta(hours=1)
 
 CATALOG = [
     ("Rower szosowy, rama 56", "Aluminiowa rama, 18 biegów, nowe opony.", "1200", "50", 4),
@@ -71,3 +76,46 @@ def seed_demo(reset=False):
             auction.refresh_from_db()
         created.append(auction)
     return created
+
+
+@dataclass
+class BotReport:
+    bids: int = 0
+    removed: int = 0
+    renewed: int = 0
+
+    def __bool__(self):
+        return bool(self.bids or self.removed or self.renewed)
+
+
+def run_demo_bot(rng=random):
+    report = BotReport()
+    bot_users = bots()
+    open_auctions = Auction.objects.filter(
+        is_demo=True, status=Auction.Status.ACTIVE, ends_at__gt=timezone.now()
+    )
+    for auction in open_auctions:
+        if rng.random() >= BOT_BID_CHANCE:
+            continue
+        if auction.minimum_next_bid > auction.starting_price * BOT_PRICE_CAP:
+            continue
+        candidates = [
+            bot for bot in bot_users if bot.pk not in (auction.seller_id, auction.leader_id)
+        ]
+        if not candidates:
+            continue
+        try:
+            place_bid(auction.pk, rng.choice(candidates), auction.minimum_next_bid)
+        except BidError:
+            continue
+        report.bids += 1
+
+    stale = Auction.objects.filter(
+        is_demo=True,
+        status=Auction.Status.ENDED,
+        ends_at__lt=timezone.now() - ENDED_DEMO_KEPT_FOR,
+    )
+    report.removed = stale.count()
+    stale.delete()
+    report.renewed = len(seed_demo())
+    return report

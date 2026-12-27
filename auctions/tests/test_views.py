@@ -104,7 +104,8 @@ def test_my_activity_lists_selling_and_bidding(client, make_auction, make_user):
 
 
 def test_card_shows_ending_soon_badge(client, make_auction):
-    make_auction(title="Szybka", ends_at=timezone.now() + timedelta(minutes=10))
+    make_auction(title="Wyróżniona", ends_at=timezone.now() + timedelta(minutes=5))
+    make_auction(title="Szybka", ends_at=timezone.now() + timedelta(minutes=30))
     make_auction(title="Wolna", ends_at=timezone.now() + timedelta(days=2))
     html = client.get(reverse("auctions:list")).content.decode()
     assert html.count("Kończy się") == 1
@@ -204,3 +205,22 @@ def test_detail_shows_form_only_to_other_users(client, make_auction, make_user):
     html = client.get(url).content.decode()
     assert 'name="amount"' in html
     assert 'value="100.00"' in html
+
+
+def test_soonest_auction_is_featured_on_first_page(client, make_auction):
+    later = make_auction(title="Później", ends_at=timezone.now() + timedelta(hours=3))
+    soonest = make_auction(title="Najbliższy młotek", ends_at=timezone.now() + timedelta(minutes=3))
+
+    response = client.get(reverse("auctions:list"))
+    html = response.content.decode()
+
+    assert response.context["featured"] == soonest
+    assert "Młotek za" in html
+    assert html.count(soonest.get_absolute_url()) == 1
+    assert later.get_absolute_url() in html
+
+
+def test_no_featured_auction_when_searching(client, make_auction):
+    make_auction(title="Rower")
+    response = client.get(reverse("auctions:list"), {"q": "rower"})
+    assert "featured" not in response.context

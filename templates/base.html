@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Aukcje na żywo{% endblock %}</title>
+  <link rel="preload" href="{% static 'fonts/big-shoulders-display-latin-800.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{% url 'auctions:list' %}">aukcje<span>.live</span></a>
+    <a class="brand" href="{% url 'auctions:list' %}">Aukcje na żywo</a>
     <nav>
       <a href="{% url 'auctions:list' %}">Trwające</a>
       {% if user.is_authenticated %}
@@ -26,7 +27,7 @@
           </form>
         {% endif %}
         <a href="{% url 'login' %}">Zaloguj</a>
-        <a class="pill" href="{% url 'signup' %}">Załóż konto</a>
+        <a class="button-signup" href="{% url 'signup' %}">Załóż konto</a>
       {% endif %}
     </nav>
   </header>

@@ -1,19 +1,20 @@
 {% load polish %}
-<a class="card" href="{{ auction.get_absolute_url }}">
+<a class="lot-card" href="{{ auction.get_absolute_url }}">
   <div class="thumb">
     {% if auction.ends_soon %}<span class="badge">Kończy się</span>{% endif %}
     {% if auction.image_url %}
       <img src="{{ auction.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
     {% else %}
-      <span>{{ auction.title|slice:":1"|upper }}</span>
+      <span class="letter" aria-hidden="true">{{ auction.title|slice:":1"|upper }}</span>
     {% endif %}
   </div>
-  <div class="card-body">
-    <h3>{{ auction.title }}</h3>
+  <p class="lot-no">poz. {{ auction.pk }}</p>
+  <h3>{{ auction.title }}</h3>
+  <div class="card-foot">
     <p class="price">{{ auction.current_price }} zł</p>
-    <p class="meta">
-      {{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }} ·
-      {% if auction.is_open %}zostało {{ auction.ends_at|timeuntil }}{% else %}zakończona{% endif %}
+    <p class="card-meta">
+      {{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }}<br>
+      {% if auction.is_open %}zostało {{ auction.ends_at|time_left }}{% else %}zakończona{% endif %}
     </p>
   </div>
 </a>

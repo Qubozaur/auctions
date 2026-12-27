@@ -31,6 +31,9 @@ class AuctionListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["query"] = self.request.GET.get("q", "").strip()
+        page = context["page_obj"]
+        if not context["query"] and page.number == 1 and context["auctions"]:
+            context["featured"] = context["auctions"][0]
         return context
 
 

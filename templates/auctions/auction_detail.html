@@ -12,35 +12,44 @@
       {% if auction.image_url %}
         <img src="{{ auction.image_url }}" alt="{{ auction.title }}" referrerpolicy="no-referrer">
       {% else %}
-        <span>{{ auction.title|slice:":1"|upper }}</span>
+        <span class="letter" aria-hidden="true">{{ auction.title|slice:":1"|upper }}</span>
       {% endif %}
     </div>
 
     <div class="lot-info">
-      <p class="eyebrow">Wystawia {{ auction.seller.username }}</p>
+      <p class="lot-no">poz. {{ auction.pk }}</p>
       <h1>{{ auction.title }}</h1>
+      <p class="seller">Wystawia {{ auction.seller.username }}</p>
 
       <div class="board">
-        <p class="label">Aktualna cena <span class="live-dot" data-live="status" title="Połączenie na żywo"></span></p>
-        <p class="big-price"><span data-live="price">{{ auction.current_price }}</span> zł</p>
-        <p class="meta">
-          <span data-live="count">{{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }}</span>
-          <span data-live="leader-line" {% if not auction.leader %}hidden{% endif %}>· prowadzi <span data-live="leader">{{ auction.leader.username }}</span></span>
-        </p>
+        <p class="board-label">Aktualna cena <span class="live-dot" data-live="status" title="Połączenie na żywo"></span></p>
+        <p class="big-price"><span data-live="price">{{ auction.current_price }}</span><span class="currency">zł</span></p>
+
+        <div class="standing">
+          <div class="paddle" data-live="leader-line" {% if not auction.leader %}hidden{% endif %} aria-hidden="true">
+            <span class="paddle-head" data-live="leader-paddle">#{{ auction.leader.pk }}</span>
+          </div>
+          <p class="standing-text">
+            <span data-live="leader-text" {% if not auction.leader %}hidden{% endif %}>Prowadzi <strong data-live="leader">{{ auction.leader.username }}</strong></span>
+            <span data-live="no-leader" {% if auction.leader %}hidden{% endif %}>Jeszcze nikt nie podbił ceny</span>
+            <small data-live="count">{{ auction.bid_count|plural_pl:"oferta,oferty,ofert" }}</small>
+          </p>
+        </div>
+
         {% if auction.is_open %}
-          <p class="clock">Koniec za <span data-live="clock">{{ auction.ends_at|timeuntil }}</span> <small>(<span data-live="ends">{{ auction.ends_at|date:"j E, H:i" }}</span>)</small></p>
+          <p class="clock">Koniec za <strong data-live="clock">{{ auction.ends_at|timeuntil }}</strong> <small>(<span data-live="ends">{{ auction.ends_at|date:"j E, H:i" }}</span>)</small></p>
           <p class="next">Minimalna oferta: <strong><span data-live="minimum">{{ auction.minimum_next_bid }}</span> zł</strong></p>
           {% if not user.is_authenticated %}
-            <p class="soon"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>, żeby licytować.</p>
+            <p class="board-note"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>, żeby licytować.</p>
           {% elif user == auction.seller %}
-            <p class="soon">To twoja aukcja.</p>
+            <p class="board-note">To twoja aukcja.</p>
           {% elif user == auction.leader %}
-            <p class="soon">Prowadzisz. Poczekaj, aż ktoś cię przebije.</p>
+            <p class="board-note">Prowadzisz. Poczekaj, aż ktoś cię przebije.</p>
           {% else %}
             <form method="post" action="{% url 'auctions:bid' auction.pk %}" class="bid-form">
               {% csrf_token %}
               <input type="number" name="amount" step="0.01" min="{{ auction.minimum_next_bid|unlocalize }}" value="{{ auction.minimum_next_bid|unlocalize }}" required aria-label="Twoja oferta w złotych">
-              <button type="submit" class="primary">Licytuj</button>
+              <button type="submit" class="bid-button">Licytuj</button>
             </form>
           {% endif %}
         {% else %}
@@ -57,14 +66,16 @@
 
   <section class="history">
     <h2>Historia ofert</h2>
+    <div class="table-scroll">
     <table {% if not bids %}hidden{% endif %} data-live="bids-table">
       <thead><tr><th>Licytujący</th><th>Kwota</th><th>Kiedy</th></tr></thead>
       <tbody data-live="bids">
         {% for bid in bids %}
-          <tr><td>{{ bid.bidder.username }}</td><td class="num">{{ bid.amount }} zł</td><td>{{ bid.created_at|date:"j E, H:i:s" }}</td></tr>
+          <tr><td><span class="paddle-mini">#{{ bid.bidder_id }}</span>{{ bid.bidder.username }}</td><td class="num">{{ bid.amount }} zł</td><td>{{ bid.created_at|date:"j E, H:i:s" }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
+    </div>
     {% if not bids %}<p class="empty" data-live="no-bids">Jeszcze nikt nie licytował.</p>{% endif %}
   </section>
 {% endblock %}

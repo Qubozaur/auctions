@@ -50,7 +50,13 @@
   function addBidRow(bid) {
     const row = document.createElement("tr");
     row.className = "fresh";
-    for (const [text, css] of [[bid.bidder, ""], [`${bid.amount} zł`, "num"], [bid.created_at, ""]]) {
+    const who = document.createElement("td");
+    const paddle = document.createElement("span");
+    paddle.className = "paddle-mini";
+    paddle.textContent = `#${bid.bidder_id}`;
+    who.append(paddle, document.createTextNode(bid.bidder));
+    row.append(who);
+    for (const [text, css] of [[`${bid.amount} zł`, "num"], [bid.created_at, ""]]) {
       const cell = document.createElement("td");
       cell.textContent = text;
       if (css) cell.className = css;
@@ -71,7 +77,10 @@
     flash(live("price"));
     live("count").textContent = data.bid_count;
     live("leader").textContent = data.leader;
+    live("leader-paddle").textContent = `#${data.leader_id}`;
     live("leader-line").hidden = false;
+    live("leader-text").hidden = false;
+    live("no-leader").hidden = true;
     live("minimum").textContent = data.minimum_display;
     live("ends").textContent = new Date(data.ends_at).toLocaleString("pl-PL", {
       day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",

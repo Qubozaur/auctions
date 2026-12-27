@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 import pytest
 from django.template import Context, Template
+from django.utils import timezone
 
-from auctions.templatetags.polish import plural_pl
+from auctions.templatetags.polish import plural_pl, time_left
 
 
 @pytest.mark.parametrize(
@@ -27,3 +30,8 @@ def test_plural_pl(count, expected):
 def test_filter_works_in_template():
     template = Template('{% load polish %}{{ n|plural_pl:"oferta,oferty,ofert" }}')
     assert template.render(Context({"n": 3})) == "3 oferty"
+
+
+def test_time_left_shows_only_largest_unit():
+    moment = timezone.now() + timedelta(hours=2, minutes=59, seconds=30)
+    assert time_left(moment) == "2\xa0godziny"

@@ -23,10 +23,12 @@ def bid_payload(auction, bid):
         "minimum_display": number_format(auction.minimum_next_bid, 2),
         "bid_count": plural_pl(auction.bid_count, "oferta,oferty,ofert"),
         "leader": auction.leader.username,
+        "leader_id": auction.leader_id,
         "ends_at": auction.ends_at.isoformat(),
         "server_now": timezone.now().isoformat(),
         "bid": {
             "bidder": bid.bidder.username,
+            "bidder_id": bid.bidder_id,
             "amount": number_format(bid.amount, 2),
             "created_at": date_format(timezone.localtime(bid.created_at), "j E, H:i:s"),
         },

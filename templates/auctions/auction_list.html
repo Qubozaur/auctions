@@ -1,8 +1,29 @@
 {% extends "base.html" %}
+{% load polish %}
 {% block content %}
-  <section class="hero">
-    <h1>Trwające aukcje</h1>
-    <p>Najpierw te, które kończą się najszybciej.</p>
+  {% if featured %}
+    <a class="next-hammer" href="{{ featured.get_absolute_url }}">
+      <div class="next-image">
+        {% if featured.image_url %}
+          <img src="{{ featured.image_url }}" alt="" referrerpolicy="no-referrer">
+        {% else %}
+          <span class="letter" aria-hidden="true">{{ featured.title|slice:":1"|upper }}</span>
+        {% endif %}
+      </div>
+      <div>
+        <p class="next-when">Młotek za {{ featured.ends_at|time_left }}</p>
+        <h1 class="next-title">{{ featured.title }}</h1>
+        <p class="next-price"><strong>{{ featured.current_price }} zł</strong>{{ featured.bid_count|plural_pl:"oferta,oferty,ofert" }}</p>
+        <span class="button">Zobacz i licytuj</span>
+      </div>
+    </a>
+  {% endif %}
+
+  <section class="catalogue-head">
+    <div>
+      {% if featured %}<h2>Trwające aukcje</h2>{% else %}<h1>Trwające aukcje</h1>{% endif %}
+      <p>Najpierw te, które kończą się najszybciej.</p>
+    </div>
     <form method="get" class="search" role="search">
       <input type="search" name="q" value="{{ query }}" placeholder="Szukaj po tytule" aria-label="Szukaj po tytule" maxlength="100">
       <button type="submit">Szukaj</button>
@@ -13,19 +34,19 @@
   {% if auctions %}
     <div class="grid">
       {% for auction in auctions %}
-        {% include "auctions/_card.html" %}
+        {% if auction != featured %}{% include "auctions/_card.html" %}{% endif %}
       {% endfor %}
     </div>
   {% else %}
     {% if query %}
       <p class="empty">Brak trwających aukcji pasujących do „{{ query }}”.</p>
     {% else %}
-    <p class="empty">Nic teraz nie trwa. {% if user.is_authenticated %}<a href="{% url 'auctions:create' %}">Wystaw pierwszą aukcję</a>.{% endif %}</p>
+      <p class="empty">Nic teraz nie trwa. {% if user.is_authenticated %}<a href="{% url 'auctions:create' %}">Wystaw pierwszą aukcję</a>.{% endif %}</p>
     {% endif %}
   {% endif %}
 
   {% if is_paginated %}
-    <nav class="pager">
+    <nav class="pager" aria-label="Strony">
       {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Poprzednia</a>{% endif %}
       <span>strona {{ page_obj.number }} z {{ page_obj.paginator.num_pages }}</span>
       {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Następna</a>{% endif %}

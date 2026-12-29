@@ -47,6 +47,8 @@ flowchart LR
 
 **WebSocket z ponownym łączeniem.** Po zerwaniu połączenia klient próbuje znowu co 1, 2, 4… s, najwyżej co 30 s. Połączenia sprawdza `AllowedHostsOriginValidator`, więc obca strona nie podepnie się pod kanał.
 
+**Produkcja za proxy z HTTPS.** Ustawienia produkcyjne włącza `DJANGO_PRODUCTION=1`: przekierowanie na HTTPS, ciasteczka tylko po HTTPS, HSTS i nagłówek `X-Forwarded-Proto` od proxy (Cloud Run kończy TLS przed aplikacją). Endpoint `/zdrowie/` jest wyłączony z przekierowania i odpowiada 503, gdy baza nie działa. Test uruchamia `check --deploy` z ustawieniami produkcyjnymi i nie przepuszcza żadnego ostrzeżenia. Wyciszone jest tylko `security.W021` (HSTS preload), bo listę preload przyjmuje tylko domenę główną, a aplikacja stoi na subdomenie.
+
 **Tryb demo.** `seed_demo` tworzy konta bez haseł (nie da się na nie zalogować formularzem) i przykładowe aukcje. Przycisk „Wejdź jako demo” loguje POST-em. Bot przy każdym przebiegu `close_auctions` czasem przebija oferty w aukcjach demo i odnawia zakończone. Losowość jest wstrzykiwana, więc testy bota są deterministyczne.
 
 ## Uruchomienie lokalne
@@ -60,6 +62,24 @@ flowchart LR
 
 Postgres i Redis są wystawione tylko na `127.0.0.1` (porty 5433 i 6381).
 
+## Obraz Dockera
+
+```
+docker build -t aukcje .
+```
+
+Obraz ma dwa etapy. Zależności instaluje uv z `uv.lock`, pliki statyczne są zbierane przy budowaniu i serwowane przez WhiteNoise z hashem w nazwie i kompresją. Aplikacja działa na Daphne jako użytkownik bez uprawnień roota i słucha na porcie z `PORT` (domyślnie 8080). `.env` nie trafia do obrazu, a konfigurację podaje się zmiennymi środowiskowymi:
+
+| Zmienna | Znaczenie |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | losowy klucz, co najmniej 50 znaków |
+| `DJANGO_ALLOWED_HOSTS` | domeny aplikacji, po przecinku |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | np. `https://aukcje.example.com` |
+| `DATABASE_URL`, `REDIS_URL` | Postgres i Redis |
+| `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD` | serwer SMTP (TLS) |
+| `DJANGO_HSTS_SECONDS` | czas HSTS, domyślnie 3600 |
+| `DJANGO_DEMO` | `1` włącza tryb demo |
+
 ## Testy
 
 ```
@@ -67,6 +87,6 @@ uv run pytest
 uv run ruff check .
 ```
 
-CI w GitHub Actions stawia Postgresa i Redisa z losowymi hasłami na każde uruchomienie, sprawdza ruff, brak niezapisanych migracji i całą suite testów, w tym współbieżność i WebSockety.
+CI w GitHub Actions stawia Postgresa i Redisa z losowymi hasłami na każde uruchomienie, sprawdza ruff, brak niezapisanych migracji i całą suite testów, w tym współbieżność, WebSockety i ustawienia produkcyjne, a na końcu buduje obraz Dockera.
 
 Fonty Big Shoulders Display i IBM Plex Sans są na licencji SIL Open Font License (`static/fonts/OFL.txt`).

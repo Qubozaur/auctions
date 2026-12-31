@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Nie znaleziono · Aukcje na żywo{% endblock %}
+{% block content %}
+  <section class="narrow">
+    <h1>Nie ma takiej pozycji w katalogu</h1>
+    <p class="hint">Aukcja mogła zostać usunięta albo adres jest niepełny.</p>
+    <p><a class="button" href="{% url 'auctions:list' %}">Wróć do trwających aukcji</a></p>
+  </section>
+{% endblock %}

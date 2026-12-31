@@ -224,3 +224,10 @@ def test_no_featured_auction_when_searching(client, make_auction):
     make_auction(title="Rower")
     response = client.get(reverse("auctions:list"), {"q": "rower"})
     assert "featured" not in response.context
+
+
+def test_missing_auction_shows_custom_404_page(client, db):
+    response = client.get(reverse("auctions:detail", args=[999999]))
+    assert response.status_code == 404
+    assert "Nie ma takiej pozycji w katalogu" in response.content.decode()
+    assert reverse("auctions:list") in response.content.decode()
